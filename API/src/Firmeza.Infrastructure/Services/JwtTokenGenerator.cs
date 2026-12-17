@@ -9,27 +9,61 @@ namespace Firmeza.Infrastructure.Services;
 
 /// <summary>
 /// Implementación de la generación de tokens JWT para la autenticación de usuarios.
-/// Lee los parámetros de configuración y firma digitalmente el token con HMAC-SHA256.
+/// Lee los parámetros desde variables de entorno o configuración y firma digitalmente el token con HMAC-SHA256.
 /// </summary>
-public class JwtTokenGenerator : IJwtTokenGenerator
+public class JwtTokenGenerator(IConfiguration configuration) : IJwtTokenGenerator
 {
-    private readonly IConfiguration _configuration;
+    public const string DevelopmentFallbackKey = "FirmezaDevOnlyJwtKey_ChangeInProduction_2026!#Minimum32Chars";
 
-    public JwtTokenGenerator(IConfiguration configuration)
+    public static string ResolveSecretKey(IConfiguration configuration, bool isDevelopment = false)
     {
-        _configuration = configuration;
+        var candidates = new[]
+        {
+            configuration["JwtSettings:SecretKey"],
+            configuration["Jwt:SecretKey"],
+            configuration["JWT_SECRET_KEY"],
+            Environment.GetEnvironmentVariable("JwtSettings__SecretKey"),
+            Environment.GetEnvironmentVariable("Jwt__SecretKey"),
+            Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+        };
+
+        var resolved = candidates.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+        if (!string.IsNullOrWhiteSpace(resolved))
+        {
+            return resolved.Trim();
+        }
+
+        var envName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
+        if (isDevelopment || envName.Equals("Development", StringComparison.OrdinalIgnoreCase))
+        {
+            return DevelopmentFallbackKey;
+        }
+
+        throw new InvalidOperationException(
+            "La clave secreta JWT no está configurada. Defina la variable de entorno 'JwtSettings__SecretKey' (o 'JWT_SECRET_KEY') con al menos 32 caracteres.");
     }
+
+    public static string ResolveIssuer(IConfiguration configuration) =>
+        FirstNonEmpty(
+            configuration["JwtSettings:Issuer"],
+            configuration["Jwt:Issuer"],
+            Environment.GetEnvironmentVariable("JwtSettings__Issuer"),
+            Environment.GetEnvironmentVariable("JWT_ISSUER")) ?? "FirmezaAPI";
+
+    public static string ResolveAudience(IConfiguration configuration) =>
+        FirstNonEmpty(
+            configuration["JwtSettings:Audience"],
+            configuration["Jwt:Audience"],
+            Environment.GetEnvironmentVariable("JwtSettings__Audience"),
+            Environment.GetEnvironmentVariable("JWT_AUDIENCE")) ?? "FirmezaApp";
 
     public string GenerateToken(string userId, string email, string role)
     {
-        var secretKey = _configuration["Jwt:SecretKey"]
-            ?? _configuration["JwtSettings:SecretKey"]
-            ?? throw new InvalidOperationException("La clave secreta 'Jwt:SecretKey' no se encuentra configurada en appsettings.");
+        var secretKey = ResolveSecretKey(configuration);
+        var issuer = ResolveIssuer(configuration);
+        var audience = ResolveAudience(configuration);
 
-        var issuer = _configuration["Jwt:Issuer"] ?? _configuration["JwtSettings:Issuer"] ?? "FirmezaAPI";
-        var audience = _configuration["Jwt:Audience"] ?? _configuration["JwtSettings:Audience"] ?? "FirmezaApp";
-
-        var expirationHoursRaw = _configuration["Jwt:ExpirationHours"];
+        var expirationHoursRaw = configuration["Jwt:ExpirationHours"];
         var expirationHours = int.TryParse(expirationHoursRaw, out var hours) ? hours : 8;
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
@@ -59,4 +93,7 @@ public class JwtTokenGenerator : IJwtTokenGenerator
 
         return tokenHandler.WriteToken(token);
     }
+
+    private static string? FirstNonEmpty(params string?[] values) =>
+        values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim();
 }

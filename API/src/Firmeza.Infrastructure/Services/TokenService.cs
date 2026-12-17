@@ -7,25 +7,14 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Firmeza.Infrastructure.Services;
 
-public class TokenService : ITokenService
+public class TokenService(IConfiguration configuration) : ITokenService
 {
-    private readonly IConfiguration _configuration;
-
-    public TokenService(IConfiguration configuration)
-    {
-        _configuration = configuration;
-    }
-
     public string GenerateToken(int userId, string email, string role, string fullName)
     {
-        var jwtSettings = _configuration.GetSection("JwtSettings");
-
-        var secretKey = jwtSettings["SecretKey"] 
-            ?? throw new InvalidOperationException("La clave secreta 'JwtSettings:SecretKey' no está configurada.");
-
-        var issuer = jwtSettings["Issuer"] ?? "FirmezaAPI";
-        var audience = jwtSettings["Audience"] ?? "FirmezaApp";
-        var expiryMinutes = int.TryParse(jwtSettings["ExpiryMinutes"], out int minutes) ? minutes : 60;
+        var secretKey = JwtTokenGenerator.ResolveSecretKey(configuration);
+        var issuer = JwtTokenGenerator.ResolveIssuer(configuration);
+        var audience = JwtTokenGenerator.ResolveAudience(configuration);
+        var expiryMinutes = int.TryParse(configuration["JwtSettings:ExpiryMinutes"], out var minutes) ? minutes : 480;
 
         var claims = new[]
         {

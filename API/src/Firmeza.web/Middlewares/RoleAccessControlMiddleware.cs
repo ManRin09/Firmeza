@@ -18,6 +18,8 @@ public class RoleAccessControlMiddleware(RequestDelegate next)
     // Prefijos de archivos estáticos, herramientas de documentación y rutas de cuenta excluidas para evitar bucles
     private static readonly string[] IgnoredPrefixes =
     [
+        "/health",
+        "/api/health",
         "/css",
         "/js",
         "/lib",

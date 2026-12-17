@@ -1,0 +1,44 @@
+# =============================================================================
+# Render Blueprint — Despliegue en Producción de Firmeza API (.NET 10 + Supabase)
+# Documentación: https://render.com/docs/blueprint-spec
+# =============================================================================
+services:
+  - type: web
+    name: firmeza-api
+    runtime: docker
+    rootDir: API
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon # Misma región AWS us-west-2 que el proyecto Supabase (xyvrokjljkbzcuosmvgy)
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PORT
+        value: "10000"
+      # Pegar en el panel de Render la URI del Session Pooler de Supabase con la contraseña real
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Database__AutoMigrate
+        value: "true"
+      - key: Database__AutoSeed
+        value: "true"
+      - key: Supabase__Url
+        value: https://xyvrokjljkbzcuosmvgy.supabase.co
+      - key: Supabase__Key
+        value: sb_publishable_uBI4Y6lUjqzOdYSOfZH8fg_p9Yb7jGo
+      - key: JwtSettings__SecretKey
+        generateValue: true
+      - key: JwtSettings__Issuer
+        value: FirmezaAPI
+      - key: JwtSettings__Audience
+        value: FirmezaApp
+      - key: JwtSettings__ExpiryMinutes
+        value: "480"
+      # Reemplazar o ampliar con el dominio definitivo de Vercel si usa dominio personalizado
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://firmeza.vercel.app
+      - key: Cors__AllowVercelPreviews
+        value: "true"
+      - key: Swagger__Enabled
+        value: "true"
