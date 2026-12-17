@@ -5,7 +5,7 @@ const runtimeApiUrl =
 
 export const environment = {
   production: true,
-  apiUrl: runtimeApiUrl || 'https://firmeza-api.onrender.com/api',
+  apiUrl: runtimeApiUrl || 'https://firmeza-backend.onrender.com/api',
   supabase: {
     url: 'https://xyvrokjljkbzcuosmvgy.supabase.co',
     publishableKey: 'sb_publishable_uBI4Y6lUjqzOdYSOfZH8fg_p9Yb7jGo'
