@@ -29,8 +29,8 @@ services:
     build:
       context: ./API
       dockerfile: Dockerfile
-    image: firmeza-api:latest
-    container_name: firmeza-api
+    image: firmeza-backend:latest
+    container_name: firmeza-backend
     restart: always
     environment:
       ASPNETCORE_ENVIRONMENT: Development

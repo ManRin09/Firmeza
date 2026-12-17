@@ -4,7 +4,7 @@
 # =============================================================================
 services:
   - type: web
-    name: firmeza-api
+    name: firmeza-backend
     runtime: docker
     rootDir: API
     dockerfilePath: ./Dockerfile
