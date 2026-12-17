@@ -1,5 +1,15 @@
-bin/
-obj/
+**/bin/
+**/obj/
+**/publish/
+**/TestResults/
+tests/
 .vs/
 .idea/
+.vscode/
+.git/
 *.user
+*.suo
+*.log
+*.md
+.env
+.env.*

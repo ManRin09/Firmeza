@@ -1,0 +1,6 @@
+postgres_data/
+pgdata/
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -44,7 +44,7 @@ services:
     networks:
       - firmeza-net
 
-  # 3. Frontend Cliente Web (Angular 19 / Nginx)
+  # 3. Frontend Cliente Web (Angular / Nginx)
   client:
     build:
       context: ./client
@@ -54,21 +54,6 @@ services:
     restart: always
     ports:
       - "4200:80"
-    depends_on:
-      - api
-    networks:
-      - firmeza-net
-
-  # 4. Frontend E-commerce (React + Tailwind / Nginx)
-  ecommerce:
-    build:
-      context: ./React
-      dockerfile: Dockerfile
-    image: firmeza-ecommerce:latest
-    container_name: firmeza-ecommerce
-    restart: always
-    ports:
-      - "3000:80"
     depends_on:
       - api
     networks:

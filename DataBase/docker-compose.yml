@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: postgres:16-alpine
+    image: firmeza-postgres:latest
     container_name: firmeza-postgres
     restart: always
     environment:
