@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface PlanDto {
   id: number;
@@ -19,7 +20,7 @@ export interface PlanDto {
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly baseUrl = 'http://localhost:5235/api';
+  private readonly baseUrl = environment.apiUrl;
 
   getHomeData(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/auth/home-data`);

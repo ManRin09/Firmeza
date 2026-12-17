@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, catchError, map, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { ProductsService } from './products.service';
+import { environment } from '../../environments/environment';
 
 export interface PurchaseDetailDto {
   id: number;
@@ -49,7 +50,7 @@ export class PurchasesService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly productsService = inject(ProductsService);
-  private readonly apiUrl = 'http://localhost:5235/api/purchases';
+  private readonly apiUrl = `${environment.apiUrl}/purchases`;
 
   private readonly purchasesSubject = new BehaviorSubject<PurchaseDto[]>([]);
   readonly purchases$ = this.purchasesSubject.asObservable();

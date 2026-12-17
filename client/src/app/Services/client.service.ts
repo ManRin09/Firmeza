@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, catchError, map, tap } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface ClientDto {
   id: number;
@@ -37,7 +38,7 @@ export interface UpdateClientDto {
 export class ClientService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5235/api/clients';
+  private readonly apiUrl = `${environment.apiUrl}/clients`;
 
   private readonly clientsSubject = new BehaviorSubject<ClientDto[]>([]);
   readonly clients$ = this.clientsSubject.asObservable();

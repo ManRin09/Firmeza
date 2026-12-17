@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, throwError } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface EmployeeDto {
   id: number;
@@ -33,7 +34,7 @@ export interface UpdateEmployeeDto {
 })
 export class EmployeeService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5235/api/employees';
+  private readonly apiUrl = `${environment.apiUrl}/employees`;
 
   /**
    * Obtiene todos los empleados dados de alta por la empresa autenticada.

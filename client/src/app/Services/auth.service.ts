@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 export interface UserSession {
   id?: string;
@@ -79,7 +80,7 @@ function isEmployeeFromClaims(decoded: any): boolean {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly apiUrl = 'http://localhost:5235/api/auth';
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
   private readonly tokenKey = 'firmeza_token';
   private readonly userKey = 'firmeza_user';
   private readonly accountTypeKey = 'firmeza_account_type';
@@ -123,7 +124,7 @@ export class AuthService {
   }
 
   register(data: any): Observable<any> {
-    return this.http.post<any>('http://localhost:5235/api/auth/register', data).pipe(
+    return this.http.post<any>(`${this.apiUrl}/register`, data).pipe(
       tap((response: any) => {
         if (response && response.token) {
           this.saveToken(response.token);

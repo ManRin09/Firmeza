@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, timer, Subscription, switchMap, tap, catchError, map } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface ProductItem {
   id: string;
@@ -104,7 +105,7 @@ export interface BulkImportResult {
 export class ProductsService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5235/api/products';
+  private readonly apiUrl = `${environment.apiUrl}/products`;
 
   // Reactividad dual: BehaviorSubject y Signal nativo
   private readonly productsSubject = new BehaviorSubject<ProductItem[]>(this.getStoredProducts());

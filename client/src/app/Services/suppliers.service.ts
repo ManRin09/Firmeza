@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, catchError, map, tap } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface SupplierDto {
   id: number;
@@ -41,7 +42,7 @@ export interface UpdateSupplierDto {
 export class SuppliersService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:5235/api/suppliers';
+  private readonly apiUrl = `${environment.apiUrl}/suppliers`;
 
   private readonly suppliersSubject = new BehaviorSubject<SupplierDto[]>([]);
   readonly suppliers$ = this.suppliersSubject.asObservable();

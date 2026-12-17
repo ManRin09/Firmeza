@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface DashboardResponse {
   user: {
@@ -48,7 +49,7 @@ export interface DashboardResponse {
 })
 export class DashboardService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5235/api/dashboard';
+  private readonly apiUrl = `${environment.apiUrl}/dashboard`;
 
   getDashboardData(): Observable<DashboardResponse> {
     return this.http.get<DashboardResponse>(this.apiUrl);
