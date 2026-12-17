@@ -35,9 +35,9 @@ services:
         value: FirmezaApp
       - key: JwtSettings__ExpiryMinutes
         value: "480"
-      # Reemplazar o ampliar con el dominio definitivo de Vercel si usa dominio personalizado
+      # Reemplazar o ampliar con el dominio definitivo del frontend si usa dominio personalizado
       - key: CORS_ALLOWED_ORIGINS
-        value: https://firmeza.vercel.app
+        value: https://firmeza.onrender.com,https://firmeza.vercel.app
       - key: Cors__AllowVercelPreviews
         value: "true"
       - key: Swagger__Enabled

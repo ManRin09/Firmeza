@@ -139,9 +139,10 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
-// Configuración dinámica de CORS (Local + Producción en Vercel / dominios configurados por entorno)
+// Configuración dinámica de CORS (Local + Producción en Render / Vercel / dominios configurados por entorno)
 var configuredOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
+    "https://firmeza.onrender.com",
     "http://localhost:4200",
     "http://localhost:3000",
     "http://localhost:5173"
@@ -197,7 +198,8 @@ builder.Services.AddCors(options =>
                   return false;
               })
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
 
