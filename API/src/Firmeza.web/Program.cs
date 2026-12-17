@@ -251,9 +251,8 @@ if (cliMigrate || cliSeed || cliVerify)
 }
 
 // =========================================================================
-// INICIALIZACIÓN EN ARRANQUE (Migración / Seeder opcionales + Roles base)
+// INICIALIZACIÓN EN ARRANQUE (Migraciones automáticas + Roles / Seeder)
 // =========================================================================
-var autoMigrate = builder.Configuration.GetValue("Database:AutoMigrate", false);
 var autoSeed = builder.Configuration.GetValue("Database:AutoSeed", false);
 
 using (var scope = app.Services.CreateScope())
@@ -263,11 +262,9 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        if (autoMigrate)
-        {
-            startupLogger.LogInformation("Database:AutoMigrate activo. Aplicando migraciones pendientes...");
-            await db.Database.MigrateAsync();
-        }
+        // Aplicar siempre cualquier migración pendiente antes de crear roles o ejecutar el seeder
+        startupLogger.LogInformation("Verificando y aplicando migraciones pendientes de Entity Framework Core...");
+        await db.Database.MigrateAsync();
 
         if (autoSeed)
         {
